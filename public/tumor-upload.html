@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Tumor Detection</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+     <!-- Bootstrap CSS -->
+     <link rel="stylesheet" href="style.css">
+     <!-- Google Fonts -->
+     <!-- FontAwesome Icons -->
+     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+     <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+     <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image"></script>
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+
+    <style>
+        :root {
+            --primary-color: #002D62; /* Deep Blue */
+            --secondary-color: #D9CFFF; /* Soft Lavender */
+            --accent-color: #00B7C2; /* Aqua Blue */
+            --cta-color: #FF6F61; /* Bright Coral */
+            --background-light: #F5F5F5; /* Light Gray */
+            --text-dark: #333333; /* Charcoal */
+        }
+        
+        /* Base Styles */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        section {
+            padding: 60px 0;
+        }
+        
+        #home {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        #features {
+            background-color: var(--background-light);
+        }
+        
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary {
+            background-color: var(--cta-color);
+            border-color: var(--cta-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        /* Animation Effects */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .reveal {
+            visibility: hidden;
+        }
+        
+        .reveal.active {
+            visibility: visible;
+            animation: fadeInUp 1.2s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .btn {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Feature Carousel Styling */
+        .carousel-item {
+            text-align: center;
+            transition: transform 0.6s ease-in-out;
+        }
+        
+        .carousel-item img {
+            width: 100%;
+            max-width: 600px; /* Larger max width */
+            height: 400px; /* Larger fixed height */
+            object-fit: cover; /* Ensure image fits */
+            display: block;
+            margin: 0 auto; /* Center images */
+            border-radius: 10px; /* Rounded corners */
+        }
+        
+        #featuresCarousel {
+            margin-top: 30px;
+        }
+
+        /* Updated Card Image Styling */
+        .card-img-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* Aspect ratio 16:9 */
+            overflow: hidden;
+        }
+
+        .card-img-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Ensures the entire image is visible */
+            border-radius: 8px; /* Rounded corners */
+        }
+
+        body {
+    transition: transform 0.8s ease-in-out;
+}
+
+body.slide-out {
+    transform: translateX(-100vw);
+}
+
+/* Parallax Effect */
+.tumor-section {
+    position: relative;
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 100px 0;
+}
+
+.tumor-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+.tumor-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.6); /* Dark overlay */
+    z-index: 1;
+}
+
+.tumor-section img {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.tumor-section h3 {
+    font-size: 2rem;
+    color: var(--cta-color);
+}
+
+.tumor-section p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: rgb(0, 0, 0);
+}
+.parallax {
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    padding: 100px 0;
+    position: relative;
+}
+
+.parallax img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 0 auto;
+}
+
+#downloadPdfButton {
+    display: none; /* Initially hidden */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%); /* Center the button horizontally */
+    transition: background-color 0.3s ease;
+}
+
+#downloadPdfButton:hover {
+    background-color: black; /* Change background to black on hover */
+}
+
+input[type="file"] {
+        padding: 20px;
+        height: 70px;
+        display: none;
+      }
+
+      .fas.fa-arrow-down {
+    font-size: 2rem; /* Adjust size */
+    animation: bounce 1.5s infinite; /* Add a bouncing animation */
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(10px);
+    }
+}
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999; /* Ensure the navbar stays on top */
+    transition: top 0.3s; /* Smooth transition */
+}
+
+.navbar-hidden {
+        transform: translateY(-100%); /* Hides the navbar */
+    }
+
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <header class="py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+
+            <h1 class="m-0">CerebroScan</h1>
+            <nav>
+                <ul class="list-unstyled d-flex m-0">
+                    <!-- Back Button -->
+                    <li><button class="btn btn-link text-white text-decoration-none" onclick="goBack()">Back</button></li>
+                    <li><button class="btn btn-link text-white text-decoration-none" onclick="scrollToSection('home')">Home</button></li>
+                    <li><button class="btn btn-link text-white text-decoration-none" onclick="scrollToSection('how-to-use')">How to Use</button></li>
+                    <li><button class="btn btn-link text-white text-decoration-none" onclick="scrollToSection('contact-us')">Contact Us</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Section -->
+    <section id="home" class="text-center py-5">
+        <div class="container fade-in">
+            <br>
+            <br>
+            <br>
+
+            <h2 class="display-4">Upload MRI Scanned Image</h2>
+            <div class="mt-4">
+                <button class="btn btn-primary btn-lg mx-2" onclick="scrollToSection('about-tumor')">
+                    <span class="fas fa-arrow-down"></span>
+                </button>
+                
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- About Tumor Section -->
+    <section id="about-tumor">
+        <div class="tumor-section parallax" style="background-image: url('images/background1.jpg');">
+            <div class="container text-center reveal">
+                <input class="form-control hidden" type="file" id="imageInput" accept="*" />
+                <br>
+                <br>
+                <br>
+                <button class="btn btn-primary btn-lg mx-2" id="start-button" onclick="init()">Upload</button>
+                <div id="webcam-container"></div>
+                <p id="label-container"></p>
+               
+                <h3 id="label" style="color:  #002D62;"></h3>
+                <p id="accu"></p>
+                <button class="btn btn-primary btn-lg mx-2" id="downloadPdfButton">Download Report</button>
+                <br>
+                <br>
+                <br>
+
+                <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+              </div>
+            </section>
+    
+    
+   <!-- How to Use Section -->
+<section id="how-to-use" class="bg-light">
+    <div class="container text-center reveal">
+        <h2>How to Use CerebroScan's Upload Feature</h2>
+        <div class="row mt-5">
+            <!-- Step 1 -->
+            <div class="col-md-4">
+                <div class="card shadow border-0">
+                    <img src="images/uploadf.jpg" class="card-img-top" alt="Upload Image">
+                    <div class="card-body">
+                        <h5 class="card-title">Step 1</h5>
+                        <p class="card-text">Upload an MRI or medical image.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Step 2 -->
+            <div class="col-md-4">
+                <div class="card shadow border-0">
+                    <img src="images/submitf.jpg" class="card-img-top" alt="Submit Image">
+                    <div class="card-body">
+                        <h5 class="card-title">Step 2</h5>
+                        <p class="card-text">Submit the image for analysis.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Step 3 -->
+            <div class="col-md-4">
+                <div class="card shadow border-0">
+                    <img src="images/sucess.jpg" class="card-img-top" alt="Get Results">
+                    <div class="card-body">
+                        <h5 class="card-title">Step 3</h5>
+                        <p class="card-text">Get results instantly with recommendations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Contact Section -->
+<section id="contact-us" class="bg-dark text-white">
+    <div class="container text-center reveal">
+        <h2>Contact Us</h2>
+        <p>Have questions or need assistance? We're here to help.</p>
+        <form id="contactForm" class="mt-4">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Your Name" required>
+                </div>
+                <div class="col-md-6">
+                    <input type="email" class="form-control" id="email" name="email" placeholder="Your Email" required>
+                </div>
+            </div>
+            <textarea class="form-control mt-3" id="message" name="message" rows="5" placeholder="Your Message"></textarea>
+            
+            <!-- Button and Spinner -->
+            <div class="mt-3">
+                <button type="submit" id="sendButton" class="btn btn-primary">Send Message</button>
+                <div id="loadingSpinner" class="spinner-border text-light" style="display: none;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </form>
+        <p id="responseMessage" class="mt-3"></p>
+    </div>
+</section>
+
+
+    <!-- Footer -->
+    <footer class="text-center py-3">
+        <p>&copy; 2024 CerebroScan. All rights reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reveal elements on scroll
+    document.addEventListener("DOMContentLoaded", function() {
+    const reveals = document.querySelectorAll(".reveal");
+    window.addEventListener("scroll", function () {
+        for (const reveal of reveals) {
+            const windowHeight = window.innerHeight;
+            const elementTop = reveal.getBoundingClientRect().top;
+            const elementBottom = reveal.getBoundingClientRect().bottom;
+            
+            // Check if the element is in the viewport (visible part)
+            if (elementTop < windowHeight && elementBottom >= 0) {
+                reveal.classList.add("active");
+            } else {
+                reveal.classList.remove("active");
+            }
+        }
+    });
+});
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const carousel = new bootstrap.Carousel('#featuresCarousel', {
+            interval: 2000, // Adjust time for auto-scroll (ms)
+            ride: 'carousel'
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+    const contactForm = document.getElementById('contactForm');
+    const sendButton = document.getElementById('sendButton');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const responseMessage = document.getElementById('responseMessage');
+
+    contactForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const message = document.getElementById('message').value;
+
+        // Show spinner, hide send button
+        sendButton.style.display = 'none';
+        loadingSpinner.style.display = 'inline-block';
+
+        try {
+            const response = await fetch('/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, message }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                responseMessage.textContent = 'Your message has been sent successfully!';
+                responseMessage.style.color = 'green';
+                contactForm.reset();
+            } else {
+                responseMessage.textContent = result.error || 'Failed to send the message.';
+                responseMessage.style.color = 'red';
+            }
+        } catch (error) {
+            responseMessage.textContent = 'An error occurred while sending your message. Please try again later.';
+            responseMessage.style.color = 'red';
+        } finally {
+            // Hide spinner, show send button
+            loadingSpinner.style.display = 'none';
+            sendButton.style.display = 'inline-block';
+        }
+    });
+});
+
+    function goBack() {
+        window.location.href="brain-tumor.html";
+    }
+
+function navigateWithSlide(destination) {
+    document.body.classList.add('slide-out');
+    setTimeout(() => {
+        window.location.href = destination;
+    }, 800); // Match the animation duration
+}
+
+const URL = "https://teachablemachine.withgoogle.com/models/ZbiQQcktp/";
+
+  let model, fileInput, labelContainer, maxPredictions, canvas, ctx;
+
+  async function init() {
+    disp();
+    const modelURL = URL + "model.json";
+    const metadataURL = URL + "metadata.json";
+
+    model = await tmImage.load(modelURL, metadataURL);
+    maxPredictions = model.getTotalClasses();
+
+    const fileInput = document.getElementById("imageInput");
+    fileInput.addEventListener("change", handleImageUpload);
+
+    labelContainer = document.getElementById("label-container");
+    label = document.getElementById("label");
+    accu = document.getElementById("accu");
+    downloadPdfButton = document.getElementById("downloadPdfButton");
+    downloadPdfButton.style.display = "none"; // Hide download button initially
+
+    canvas = document.createElement("canvas");
+    canvas.id = "canvas-overlay";
+    canvas.width = 200;
+    canvas.height = 200;
+    document.getElementById("webcam-container").appendChild(canvas);
+    ctx = canvas.getContext("2d");
+
+    for (let i = 0; i < maxPredictions; i++) {
+      labelContainer.appendChild(document.createElement("div"));
+    }
+  }
+
+  function disp() {
+    var inputField = document.getElementById("imageInput");
+    inputField.style.display = "block";
+    var hidden = document.getElementById("start-button");
+    hidden.style.display = "none";
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    const img = new Image();
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        predict();
+      };
+
+      img.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  }
+  
+  document.getElementById('downloadPdfButton').addEventListener('click', () => {
+        const name = prompt("Please enter your name:");
+        const age = prompt("Please enter your age:");
+        if (name && age && !isNaN(age)) {
+  generatePDF(currentPredictionType, currentConfidence, name, age);
+} else {
+  alert("Name and a valid numeric Age are required to generate the report.");
+}
+
+      });
+
+      function generatePDF(predictionType, confidence, name, age) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const dateTime = new Date().toLocaleString();
+
+    // Styling for the title
+    doc.setFontSize(22);
+    doc.setFont("helvetica", "bold");
+    doc.text("CerebroScan Tumor Detection Report", 105, 20, null, null, "center");
+
+    // Adding user information
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Date & Time: ${dateTime}`, 10, 40);
+    doc.text(`Name: ${name}`, 10, 50);
+    doc.text(`Age: ${age}`, 10, 60);
+
+    // Custom content based on detected tumor type
+    doc.setFontSize(14);
+    let tumorInfo, recommendations, precautions;
+
+    switch (predictionType) {
+        case "Pituitary Tumor":
+            doc.text("Detected Tumor Type: Pituitary Tumor", 10, 80);
+            tumorInfo = "Pituitary tumors are abnormal growths that develop in the pituitary gland. They may affect hormone production, causing various symptoms.";
+            recommendations = "Consult an endocrinologist for hormone evaluation and discuss potential treatment options.";
+            precautions = "Avoid stress as it may exacerbate symptoms. Maintain a balanced diet to support hormonal health.";
+            break;
+        case "No Tumor":
+            doc.text("Result: No Tumor Detected", 10, 80);
+            tumorInfo = "Our scan did not detect any tumors in the provided sample. Regular check-ups are advised for proactive health monitoring.";
+            recommendations = "Maintain a healthy lifestyle and consider regular health screenings.";
+            precautions = "Avoid smoking and alcohol consumption as they can increase the risk of various health conditions.";
+            break;
+        case "Meningioma Tumor":
+            doc.text("Detected Tumor Type: Meningioma Tumor", 10, 80);
+            tumorInfo = "Meningiomas are slow-growing tumors originating in the meninges, the protective membranes of the brain and spinal cord.";
+            recommendations = "Immediate consultation with a neurologist is advised for a thorough evaluation and treatment options.";
+            precautions = "Avoid smoking and excessive alcohol as they may increase the likelihood of tumor growth. Reduce exposure to radiation.";
+            break;
+        case "Glioma Tumor":
+            doc.text("Detected Tumor Type: Glioma Tumor", 10, 80);
+            tumorInfo = "Gliomas are tumors that arise in the glial cells of the brain, potentially requiring targeted treatments.";
+            recommendations = "Seek advice from an oncology specialist for potential treatment plans.";
+            precautions = "Avoid smoking, as it can increase the risk of cancer. Adopt a diet rich in antioxidants and exercise regularly to support brain health.";
+            break;
+        default:
+            doc.text("Result: Unable to determine tumor type.", 10, 80);
+            tumorInfo = "The detected tumor type could not be categorized with high confidence. Further analysis may be necessary.";
+            recommendations = "Consult a medical specialist for additional diagnostic procedures.";
+            precautions = "Adopt a healthy lifestyle, avoid carcinogens, and maintain regular medical check-ups.";
+            break;
+    }
+
+    // Display tumor information, recommendations, and precautions
+    doc.setFontSize(12);
+    doc.text(`Confidence Level: ${confidence}%`, 10, 90);
+    doc.text("Tumor Information:", 10, 100);
+    doc.setFont("helvetica", "italic");
+    doc.text(doc.splitTextToSize(tumorInfo, 180), 10, 110);
+
+    doc.setFont("helvetica", "normal");
+    doc.text("Precautions and Recommendations:", 10, 140);
+    doc.text(doc.splitTextToSize(recommendations, 180), 10, 150);
+    doc.text("Precautions:", 10, 170);
+    doc.setFont("helvetica", "italic");
+    doc.text(doc.splitTextToSize(precautions, 180), 10, 180);
+
+    // Include the helpline number
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text("For any inquiries, contact this helpline: 7880083005", 10, 210);
+
+    // Footer statement
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "italic");
+    doc.text("This is AI generated report by CerebroScan.", 105, 280, null, null, "center");
+
+    doc.save(`${predictionType}_Report.pdf`);
+}
+
+
+
+  let currentPredictionType = "";
+  let currentConfidence = 0;
+
+  async function predict() {
+    const prediction = await model.predict(canvas);
+    let hasPrediction = false;
+
+    if (prediction[0].probability >= 0.8) {
+      currentPredictionType = "Pituitary Tumor";
+      currentConfidence = (prediction[0].probability * 100).toFixed(2);
+      label.innerHTML = 'CerebroScan says the Brain has <span style="color:red"><b>Pituitary Tumor</b></span>.';
+      accu.innerHTML = `Confidence = ${currentConfidence}%`;
+      hasPrediction = true;
+
+    } else if (prediction[1].probability >= 0.8) {
+      currentPredictionType = "No Tumor";
+      currentConfidence = (prediction[1].probability * 100).toFixed(2);
+      label.innerHTML = 'CerebroScan says the Brain has <span style="color:Green"><b>No Tumor</b></span>.';
+      accu.innerHTML = `Confidence = ${currentConfidence}%`;
+      hasPrediction = true;
+
+    } else if (prediction[2].probability >= 0.8) {
+      currentPredictionType = "Meningioma Tumor";
+      currentConfidence = (prediction[2].probability * 100).toFixed(2);
+      label.innerHTML = 'CerebroScan says the Brain has <span style="color:red"><b>Meningioma Tumor</b></span>.';
+      accu.innerHTML = `Confidence = ${currentConfidence}%`;
+      hasPrediction = true;
+
+    } else if (prediction[3].probability >= 0.8) {
+      currentPredictionType = "Glioma Tumor";
+      currentConfidence = (prediction[3].probability * 100).toFixed(2);
+      label.innerHTML = 'CerebroScan says the Brain has <span style="color:red"><b>Glioma Tumor</b></span>.';
+      accu.innerHTML = `Confidence = ${currentConfidence}%`;
+      hasPrediction = true;
+
+    } else {
+      label.innerHTML = "INVALID input or Brain Not Found";
+      accu.innerHTML = "";
+    }
+
+    // Display the download button only if a prediction result is shown
+    downloadPdfButton.style.display = hasPrediction ? "block" : "none";
+  }
+
+  // Variables to store navbar, scroll direction, and threshold
+const navbar = document.querySelector('header');
+let lastScrollTop = 0; // To track last scroll position
+let isNavbarVisible = true; // Track navbar visibility
+const sectionThreshold = 100; // Adjust threshold as needed (e.g., for sections where navbar hides)
+
+// Function to hide the navbar
+function hideNavbar() {
+    navbar.classList.add('navbar-hidden');
+    isNavbarVisible = false;
+}
+
+// Function to show the navbar
+function showNavbar() {
+    navbar.classList.remove('navbar-hidden');
+    isNavbarVisible = true;
+}
+
+// Scroll event listener to hide/show navbar based on scroll direction
+window.addEventListener('scroll', () => {
+    const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+
+    // If scrolling down past the threshold, hide the navbar
+    if (currentScroll > lastScrollTop && currentScroll > sectionThreshold && isNavbarVisible) {
+        hideNavbar();
+    }
+    // If scrolling up, show the navbar again
+    else if (currentScroll < lastScrollTop && !isNavbarVisible) {
+        showNavbar();
+    }
+
+    // Update last scroll position
+    lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+});
+
+// Mousemove event to show the navbar when cursor is near the top of the page
+document.addEventListener('mousemove', (e) => {
+    if (e.clientY <= 10 && !isNavbarVisible) {
+        showNavbar(); // Show navbar when cursor is near the top
+    }
+});
+
+    </script>
+
+
+</body>
+</html>
